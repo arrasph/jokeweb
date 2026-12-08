@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>しりとり</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<style>
+.point {
+  position: absolute;
+  padding: 4px 8px;
+  border-radius: 4px;
+  opacity: 1;
+  animation: fadeUp 1s forwards;
+}
+
+@keyframes fadeUp {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-20px);
+    opacity: 0;
+  }
+}
+</style>
+<style>
+* {
+  font-family: "M PLUS 1", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}
+#guide{
+    border: solid 1.5px #000000;
+    padding: 1em;
+    text-align: center;
+}
+#next{
+    font-weight: 500;
+}
+#pre{
+    font-size: 150%;
+    font-weight: 500;
+}
+#counter{
+    font-size: 121%;
+    font-weight: 500;
+}
+#pts{
+    font-weight: 500;
+}
+.litsmall{
+    font-size: 85%;
+}
+.history{margin-right: 0.5em;}
+.odd{color: #770055;}
+.even{color: #008877;}
+.omg{color: #56e1e8;}
+.good{color: rgb(73, 189, 77);}
+.soso{color: #d2ab48;}
+.bad{color: #aa2525;}
+
+.wow{color:#5333c5}
+
+#warn{color:#aa2525;
+font-weight: 500;}
+input{width: auto;}
+</style>
+<body>
+    <div id="points-container" style="position: relative; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></div>
+    <div id="guide">
+        <span id="counter">0</span> words&emsp;<span class="litsmall">(<span id="pts"></span> pts)</span><br>
+        <button onclick="stats()">統計を確認する</button>
+        <hr>
+        <span id="pre">しりとり</span><br>
+        <input id="next">
+        <button onclick="ans()">進む</button><button onclick="back()" style="margin-left: 1.5em;">1つ戻る</button><br>
+        <span id="warn"></span><br>
+    </div>
+    <div id="history" style="width: 100%;"></div>
+</body>
+<script>
+    function unixer(criteria=0){
+        let currentUnix = Math.floor(Date.now() / 1000);
+        let dif=Math.abs(criteria-currentUnix)
+        return [currentUnix, dif]
+    }
+    let portament=true
+    //if(window.confirm("しりとりのルールを設定します。\n「カレー」の次に「えんぴつ」を言う派の場合は【はい】、「レンズ」を言う派の場合は【いいえ】を選択してください。")){
+    //    portament=true
+    //}
+    const ansBox=document.getElementById("next");
+    const preBox=document.getElementById("pre")
+    const historyBox=document.getElementById("history")
+    const history=[]
+    const freq=[]
+    let pts=0
+    let words=0
+    const startAt = unixer()[0]
+    ansBox.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+            ans();
+        }
+    });
+
+    // japanese defs
+    hira_a=[..."あかさたなはまやらわがざだばぱ"]
+    hira_i=[..."いきしちにひみりぎじびぴ"]
+    hira_u=[..."うくすつぬふむゆるぐずぶぷ"]
+    hira_e=[..."えけせてねへめれげぜでべぺ"]
+    hira_o=[..."おこそとのほもよろをごぞどぼぽ"]
+    hira_sma=[..."ぁぃぅぇぉっゃゅょゎ"]
+    const smallMap = {
+        "ぁ": "あ",
+        "ぃ": "い",
+        "ぅ": "う",
+        "ぇ": "え",
+        "ぉ": "お",
+        "っ": "つ",
+        "ゃ": "や",
+        "ゅ": "ゆ",
+        "ょ": "よ",
+        "ゎ": "わ"
+    };
+
+    function chk(af,al){
+        let temp=preBox.innerText
+        let bf=temp.charAt(0)
+        let bl=temp.charAt(temp.length-1)
+
+        if(bl=="ー"){
+            bl=temp.charAt(temp.length-2)
+            if(hira_sma.includes(bl)){
+                bl=smallMap[bl]
+            }
+            if(portament){
+                if (hira_a.includes(bl)) {
+                    bl = "あ";
+                } else if (hira_i.includes(bl)) {
+                    bl = "い";
+                } else if (hira_u.includes(bl)) {
+                    bl = "う";
+                } else if (hira_e.includes(bl)) {
+                    bl = "え";
+                } else if (hira_o.includes(bl)) {
+                    bl = "お";
+                }
+            }
+        }
+        if(hira_sma.includes(bl)){
+            bl=smallMap[bl]
+        }
+        if(af==bl){
+            return true
+        }
+        else{
+            console.log(af,bl)
+            return false
+        }
+    }
+    function grade(){
+        const ptsElem=document.getElementById("pts")
+        let currentPts=ptsElem.innerText
+        let omgCri=words*6
+        let goodCri=words*3.5
+        let badCri=words*3
+        ptsElem.className=""
+        if(currentPts<badCri){
+            ptsElem.classList.add("bad")
+        }
+        else if(currentPts>omgCri){
+            ptsElem.classList.add("omg")
+        }
+        else if(currentPts>goodCri){
+            ptsElem.classList.add("good")
+        }
+        else{
+            ptsElem.classList.add("soso")
+        }
+    }
+    function warn(msg=undefined){
+        const warnBox=document.getElementById("warn")
+        if(!msg){warnBox.style.display="none"}
+        else if(msg){warnBox.innerText=msg;warnBox.style.display=""}
+    }
+    document.getElementById("next").addEventListener("input", () => {warn()});
+
+    function showPts(points) {
+        const targetElement = document.getElementById("pts");
+        const container = document.getElementById('points-container');
+        const rect = targetElement.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
+
+        const pointElement = document.createElement('div');
+        pointElement.className = 'point';
+        pointElement.innerText = points;
+        let color="#d2ab48"
+        if(points<3){color="#aa2525"}
+        else if(points>6){color="#56e1e8"}
+        else if(points>4){color="#49bd4d"}
+        
+        pointElement.style.color=color
+        const x = rect.left + rect.width / 2 - containerRect.left;
+        const y = rect.top - containerRect.top;
+        pointElement.style.left = x + 'px';
+        pointElement.style.top = y + 'px';
+        container.appendChild(pointElement);
+
+        pointElement.addEventListener('animationend', () => {
+            if (container.contains(pointElement)) {
+                container.removeChild(pointElement);
+            }
+        });
+    }
+
+    function ans(){
+        let ans=ansBox.value.replace(/\s+/g,"")
+        const checks=[..."、。「」？！!?,.[]・abcdefghijklmnopqrstuvwxyzｂｃｄｆｇｈｊｋｌｍｎｐｑｒｓｔｖｗｘｙｚ"]
+        if(checks.some(char=>ans.includes(char))){
+            warn("警告：記号が含まれています。")
+            return
+        }
+        // katakana to hiragana
+        function katakanaToHiragana(str) {
+            return str.replace(/[\u30A1-\u30F6]/g, (match) =>
+                String.fromCharCode(match.charCodeAt(0) - 0x60)
+            );
+        }
+        ans=katakanaToHiragana(ans)
+        let first=ans.charAt(0)
+        let last=ans.charAt(ans.length-1)
+        if(last=="ー"){
+            last=ans.charAt(ans.length-2)
+            if(hira_sma.includes(last)){
+                last=smallMap[last]
+            }
+            if(portament){
+                if (hira_a.includes(last)) {
+                    last = "あ";
+                } else if (hira_i.includes(last)) {
+                    last = "い";
+                } else if (hira_u.includes(last)) {
+                    last = "う";
+                } else if (hira_e.includes(last)) {
+                    last = "え";
+                } else if (hira_o.includes(last)) {
+                    last = "お";
+                }
+            }
+        }
+        if(hira_sma.includes(last)){
+            last=smallMap[last]
+        }
+        if(!chk(first,last) || last=="ん"){
+            warn("しりとりが成立していません！")
+            return
+        }
+        if(history.includes(ans)){
+            warn("その単語は使用済みです！")
+            return
+        }
+        // 正しい単語なら ...
+        showPts(ans.length)
+        freq.push(last)
+        words++;
+        document.getElementById("counter").innerText=words;
+        pts+=ans.length
+        document.getElementById("pts").innerText=pts;
+        grade()
+        history.push(ans)
+        preBox.innerText=ans
+        ansBox.value=""
+        const classify=document.getElementById("counter").innerText % 2 == 1 ? "odd": "even";
+        historyBox.innerHTML+=`<span class="history ${classify}" id="id${Number(words)}">${ans}</span>`
+    }
+
+    function back(){
+        console.log(words)
+        let deleteTarget=document.getElementById(`id${words}`);
+        
+        let targWord=deleteTarget.innerText;
+        let targLast=targWord.charAt(targWord.length-1)
+        let last=targLast
+        if(hira_sma.includes(last)){
+            last=smallMap[last]
+        }
+        if(last="ー"){
+            if(portament){
+                if (hira_a.includes(last)) {
+                    last = "あ";
+                } else if (hira_i.includes(last)) {
+                    last = "い";
+                } else if (hira_u.includes(last)) {
+                    last = "う";
+                } else if (hira_e.includes(last)) {
+                    last = "え";
+                } else if (hira_o.includes(last)) {
+                    last = "お";
+                }
+            }
+        }
+        const targIndex=freq.indexOf(last)
+        freq.splice(targIndex,1)
+        let targLen=targWord.length;
+        deleteTarget.remove();
+        
+        let displayWord
+        if(words>1){
+            displayWord=document.getElementById(`id${words-1}`).innerText
+        } else {
+            displayWord="しりとり"
+        };
+        document.getElementById("pre").innerText=displayWord
+        //履歴消去
+        let wordIndex=history.indexOf(targWord)
+        history.splice(wordIndex,1)
+
+        //数値調整
+        words --;
+        pts -= targLen;
+
+        // 表示を修正
+        document.getElementById("pts").innerText=pts;
+        document.getElementById("counter").innerText=words;
+    }
+
+    function stats(){
+        let times=unixer(startAt)
+
+        //avg
+        let lenAvg=Math.floor((pts/words)*10)/10
+        let speedAvg=Math.floor((times[1]/words)*10)/10
+        // freq count
+        let arr=freq
+        let freqMsg="頻出語尾\n"
+        const countMap = {};
+        for (const char of arr) {
+        countMap[char] = (countMap[char] || 0) + 1;
+        }
+        const entries = Object.entries(countMap);
+        entries.sort((a, b) => b[1] - a[1]);
+        const tops = entries.slice(0, 10);
+
+        tops.forEach(([char, count], index) => {
+            freqMsg+=`${index+1}位: ${char} - ${count}回\n`
+        });
+        
+        // criteria
+        let bad=words*3
+        let good=Math.ceil(words*3.5)
+        let omg=words*6
+        let crimsg=`評価基準: ${bad} / ${good} / ${omg} pts`
+        msg=`=== 統計 ===\n経過時間: ${times[1]}sec\n平均文字数: ${lenAvg}文字\n平均所要時間: ${speedAvg}s/word\n${freqMsg}\n${crimsg}\n`
+        alert(msg)
+    }
+</script>
+</html>

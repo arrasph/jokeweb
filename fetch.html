@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Youtube Data Fetch Supporter">
+
+    <title>YT Fetch Supporter</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: sans-serif;
+        }
+        .container {
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        img {
+            max-width: 100%;
+            height: auto;
+        }
+        button{margin-right: 10px;}
+    </style>
+</head>
+<body>
+    <div id="main">
+        <p>Video ID is ...</p>
+        <input id="videoid"><br>
+        <button onclick="vfetch('filmot')">Filmot</button>
+        <button onclick="vfetch('ia')">IA</button>
+        <br><br><br>
+        <p>Channel ID is ...</p>
+        <input id="chid"><br>
+        <button onclick="chfetch()">Filmot</button>
+    </div>
+</body>
+<script>
+    function chfetch(){
+        let chid=document.getElementById("chid").value;
+        let url="https://filmot.com/channel/"+chid;
+        window.open(url,"_blank");
+    }
+    function vfetch(site){
+        let videoid=document.getElementById("videoid").value;
+        let vid=""
+        if(videoid.length>11){
+            if(videoid.includes("youtu.be/")){
+                vid=videoid.split("youtu.be/")[1].split("?")[0];
+            }
+            else if(videoid.includes("watch?v=")){
+                vid=videoid.split("?v=")[1].split("?")[0];
+            }
+        }
+        else if(videoid.length<11){
+            window.alert("video id error");
+            return
+        }
+        else{vid=videoid}
+        let url=""
+        switch (site){
+            case "filmot":
+                url=`https://filmot.com/video/${vid}`;
+                break
+            case "ia":
+                url=`https://web.archive.org/web/2oe_/http://wayback-fakeurl.archive.org/yt/${vid}`;
+                break
+            default:
+                url="https://youtube-nocookie.com/embed/"+vid;
+                break
+        }
+        window.open(url,"_blank");
+    }
+</script>
+</html>

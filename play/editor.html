@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTMLプレビューサイト</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #editor-container {
+            margin-bottom: 20px;
+        }
+
+        #editor {
+            width: 100%;
+            height: 300px;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            background-color: #fff;
+            resize: vertical; /* エディタの高さを変更可能にする */
+        }
+
+        #preview-container {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 5px;
+        }
+
+        #preview-title {
+            font-size: 20px;
+            font-weight: bold;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <h1>HTML ライブプレビュー</h1>
+    <p>下にHTMLコードを入力すると、リアルタイムでプレビューが表示されます。</p>
+
+    <div id="editor-container">
+        <textarea id="editor" placeholder="ここにHTML、CSS、JavaScriptを記述してください。例：
+<h1>こんにちは、世界！</h1>
+<p style='color: blue;'>これはサンプル段落です。</p>
+<script>
+    console.log('JavaScriptが動いています');
+</script>
+"></textarea>
+    </div>
+
+    <div id="preview-container">
+        <div id="preview-title">プレビュー</div>
+        <iframe id="preview"></iframe>
+    </div>
+
+    <script>
+        const editor = document.getElementById('editor');
+        const previewFrame = document.getElementById('preview');
+
+        function updatePreview() {
+            // テキストエリアの値を読み込み、iframeに表示する
+            const htmlContent = editor.value;
+            const doc = previewFrame.contentWindow.document;
+
+            // iframeのドキュメントをクリアし、新しいHTMLを書き込む
+            doc.open();
+            doc.write(htmlContent);
+            doc.close();
+        }
+
+        // ページが読み込まれたときに一度プレビューを更新
+        window.addEventListener('load', updatePreview);
+
+        // キーボード入力（inputイベント）があるたびにプレビューを更新
+        editor.addEventListener('input', updatePreview);
+
+        // 初期表示用のコード
+        editor.value = `<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #333;
+        }
+        h1 {
+            color: #007BFF;
+        }
+    </style>
+</head>
+<body>
+    <h1>ようこそ！</h1>
+    <p>ここにあなたのHTMLコードを入力してください。</p>
+    <img src="https://via.placeholder.com/150" alt="サンプル画像">
+</body>
+</html>`;
+
+        // 初期コードが反映されるようにプレビューを更新
+        updatePreview();
+    </script>
+</body>
+</html>

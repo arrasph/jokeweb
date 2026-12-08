@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>threader</title>
+    <meta name="description" content="検証">
+</head>
+<body>
+<span id="resultA"></span><br>
+<span id="resultB"></span><br>
+<span id="resultC"></span><br>
+<span id="resultD"></span><br>
+<span id="resultE"></span>
+  <script>
+    let values = [];
+let spans = [
+  document.getElementById("resultA"),
+  document.getElementById("resultB"),
+  document.getElementById("resultC"),
+  document.getElementById("resultD"),
+  document.getElementById("resultE")
+];
+
+let t = location.href.split("?t=")[1] || 1000;
+
+// 初期値をランダムにセット
+for (let i = 0; i < 5; i++) {
+  values[i] = Math.floor(Math.random() * 36 ** 8);
+}
+
+function make() {
+  for (let i = 0; i < 5; i++) {
+    values[i] += 1; // それぞれの値を増やす
+    const conv = values[i].toString(36);
+    spans[i].textContent = `${values[i]} (${conv})`;
+  }
+}
+
+setInterval(make, t);
+  </script>
+</body>
+</html>

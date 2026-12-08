@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tool1</title>
+    <meta name="description" content="tool">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <style>
+        div{
+            text-align: center;
+            margin-left: 15px;
+            margin-right: 15px;
+            justify-content: center;
+            overflow-wrap: break-word;
+        }
+        p{
+            background-color: #eee;
+            padding: 5px;
+        }
+    </style>
+<div>
+    <textarea id="content"></textarea>
+    <input type="range" id="shift" min="-5" max="5" value="1"><span id="sld">Shift: 1</span>
+    <button onclick="clicked()">Shift!</button><br/>
+    <p id="res"></p>
+</div>
+<script src="tool1.js">
+</script>
+</body>
+</html>
