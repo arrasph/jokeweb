@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>入口</title>
     <meta name="description" content="隠しページに挑戦">
-    <link rel="stylesheet" href="/kakushi/style.css">
+    <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <p>
@@ -13,8 +13,8 @@
     <a href="k1.html">スタート</a>&emsp;
     <button onclick="start()">スタート</button>
   </p>
-  <a href="/tips.html">ヒントを見る</a><br>
-  <a href="/">戻る</a>
+  <a href="../tips.html">ヒントを見る</a><br>
+  <a href="../">戻る</a>
 </body>
   <script>
     let i=0;
@@ -25,10 +25,10 @@
       alert("罰が当たりました");
       if(i>4){
         alert("反省してください。");
-        location.href="/";
+        location.href="../";
       }
       if(!window.confirm("反省しますか？")){
-        location.href="/";
+        location.href="../";
       }
       else{
         alert("仕方ない。");
